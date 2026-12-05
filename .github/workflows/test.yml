@@ -660,6 +660,9 @@ jobs:
         # skip multitensor because it's slow
         # NV and CUDA share the NVIDIA device tests.
         run: python -m pytest -n=auto test/runtime test/device/nv --ignore test/runtime/test_multitensor.py --durations=20
+      - name: Run buffer test with async mock cuda
+        if: matrix.backend == 'ptx'
+        run: MOCKGPU_ASYNC=1 python -m pytest test/runtime/test_buffer.py::TestBuffer::test_lru_allocation_racing --durations=20
       - name: Run NV PTX device tests
         if: matrix.backend == 'nv'
         run: DEV=MOCK+NV:PTX python -m pytest -n=auto test/device/nv --durations=20
